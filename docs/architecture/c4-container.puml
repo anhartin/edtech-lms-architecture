@@ -1,0 +1,33 @@
+@startuml
+!include C4_Container.puml
+LAYOUT_WITH_LEGEND()
+title Container Diagram — EdTech LMS
+
+Person(student, "Студент", "Пользователь")
+Person(teacher, "Преподаватель", "Создатель курсов")
+
+System_Boundary(lms, "EdTech LMS") {
+    Container(api_gateway, "API Gateway", "Envoy", "Маршрутизация")
+    Container(course_service, "Course Service", "Go", "Каталог")
+    ContainerDb(course_db, "Course DB", "PostgreSQL", "Курсы")
+    Container(exam_service, "Exam Service", "Java", "Экзамены")
+    ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Ответы")
+    Container(media_service, "Media Service", "Node.js", "Ссылки на CDN")
+    ContainerDb(media_db, "Media DB", "MongoDB", "Метаданные")
+    ContainerQueue(event_bus, "Event Bus", "Kafka", "События")
+}
+
+System_Ext(cdn, "CDN", "Доставка контента")
+System_Ext(payment_gw, "Платёжный шлюз", "Провайдер")
+
+Rel(student, api_gateway, "HTTPS")
+Rel(teacher, api_gateway, "HTTPS")
+Rel(api_gateway, course_service, "REST")
+Rel(api_gateway, exam_service, "REST")
+Rel(api_gateway, media_service, "REST")
+Rel(course_service, course_db, "SQL")
+Rel(exam_service, exam_db, "SQL")
+Rel(media_service, media_db, "MongoDB")
+Rel(exam_service, event_bus, "События")
+Rel(media_service, cdn, "Запрос")
+@enduml

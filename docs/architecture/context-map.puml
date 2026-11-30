@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Context Map — EdTech LMS
+
+Component(CourseCatalog, "CourseCatalogContext", "Core Domain", "Управление каталогом")
+Component(Exam, "ExamContext", "Core Domain", "Проведение экзаменов")
+Component(Media, "MediaDeliveryContext", "Supporting", "Доставка медиа")
+Component(User, "UserProfileContext", "Generic", "Профили пользователей")
+Component(Billing, "BillingContext", "Generic", "Оплата курсов")
+Component(Notification, "NotificationContext", "Generic", "Уведомления")
+
+Rel(CourseCatalog, Exam, "U, OHS, PL -> D, ACL")
+Rel(CourseCatalog, Media, "U, OHS, PL -> D, ACL")
+Rel(User, CourseCatalog, "U, OHS, PL -> D, ACL")
+Rel(User, Exam, "U, OHS, PL -> D, ACL")
+Rel(Billing, CourseCatalog, "U, OHS, PL -> D, ACL")
+Rel(Exam, Notification, "U, OHS, PL -> D, ACL")
+Rel(CourseCatalog, Notification, "U, OHS, PL -> D, ACL")
+
+@enduml

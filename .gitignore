@@ -1,0 +1,11 @@
+# PlantUML cache
+*.png
+!evidence/*.png
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

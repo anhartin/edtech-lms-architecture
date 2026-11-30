@@ -1,0 +1,22 @@
+@startuml
+!include C4_Context.puml
+LAYOUT_WITH_LEGEND()
+title System Context Diagram — EdTech LMS
+
+Person(student, "Студент", "Просматривает лекции, сдаёт тесты")
+Person(teacher, "Преподаватель", "Создаёт курсы, проверяет задания")
+Person(admin, "Администратор", "Управляет пользователями и курсами")
+
+System(lms, "EdTech LMS", "Платформа дистанционного обучения")
+
+System_Ext(cdn, "CDN-провайдер", "Доставка видео и статики")
+System_Ext(payment, "Платёжный шлюз", "Оплата курсов")
+System_Ext(email, "Email/SMS-провайдер", "Уведомления")
+
+Rel(student, lms, "Просматривает курсы, сдаёт тесты", "HTTPS")
+Rel(teacher, lms, "Создаёт контент, проверяет задания", "HTTPS")
+Rel(admin, lms, "Управляет системой", "HTTPS")
+Rel(lms, cdn, "Отдаёт медиаконтент", "HTTPS")
+Rel(lms, payment, "Проводит платежи", "REST")
+Rel(lms, email, "Отправляет уведомления", "SMTP/API")
+@enduml

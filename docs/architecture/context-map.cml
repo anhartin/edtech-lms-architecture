@@ -1,0 +1,21 @@
+import "./bounded-contexts.cml"
+
+ContextMap EdTechLmsMap {
+    type = SYSTEM_LANDSCAPE
+    state = TO_BE
+
+    contains CourseCatalogContext
+    contains ExamContext
+    contains MediaDeliveryContext
+    contains UserProfileContext
+    contains BillingContext
+    contains NotificationContext
+
+    CourseCatalogContext [U, OHS, PL] -> [D, ACL] ExamContext
+    CourseCatalogContext [U, OHS, PL] -> [D, ACL] MediaDeliveryContext
+    UserProfileContext [U, OHS, PL] -> [D, ACL] CourseCatalogContext
+    UserProfileContext [U, OHS, PL] -> [D, ACL] ExamContext
+    BillingContext [U, OHS, PL] -> [D, ACL] CourseCatalogContext
+    ExamContext [U, OHS, PL] -> [D, ACL] NotificationContext
+    CourseCatalogContext [U, OHS, PL] -> [D, ACL] NotificationContext
+}
