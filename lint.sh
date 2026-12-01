@@ -6,7 +6,7 @@ for f in docs/architecture/*.puml; do
     if [ -f "$f" ]; then
         echo "Проверка $f..."
         # Флаг -checkonly проверяет файл, но не генерирует картинку
-        plantuml -checkonly "$f" || { echo "ОШИБКА в $f"; exit 1; }
+	java -jar plantuml.jar -checkonly "$f" || { echo "ОШИБКА в $f"; exit 1; }
     fi
 done
 

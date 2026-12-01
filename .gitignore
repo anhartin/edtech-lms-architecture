@@ -1,5 +1,6 @@
 # PlantUML cache
 *.png
+!docs/architecture/*.png
 !evidence/*.png
 
 # IDE
