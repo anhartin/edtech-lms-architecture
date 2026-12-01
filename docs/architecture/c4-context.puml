@@ -1,22 +1,18 @@
 @startuml
-!include C4_Context.puml
+!include <C4/C4_Context>
+
 LAYOUT_WITH_LEGEND()
-title System Context Diagram — EdTech LMS
 
-Person(student, "Студент", "Просматривает лекции, сдаёт тесты")
-Person(teacher, "Преподаватель", "Создаёт курсы, проверяет задания")
-Person(admin, "Администратор", "Управляет пользователями и курсами")
+Person(student, "Студент", "Учится на курсах, сдаёт экзамены")
+Person(teacher, "Преподаватель", "Ведёт курсы, проводит вебинары")
 
-System(lms, "EdTech LMS", "Платформа дистанционного обучения")
+System(lms, "EdTech LMS", "Платформа онлайн-образования: курсы, вебинары, экзамены")
 
-System_Ext(cdn, "CDN-провайдер", "Доставка видео и статики")
-System_Ext(payment, "Платёжный шлюз", "Оплата курсов")
-System_Ext(email, "Email/SMS-провайдер", "Уведомления")
+System_Ext(cdn, "Распределённый CDN", "Доставка видео с edge-узлов")
+System_Ext(email, "Email-провайдер", "Уведомления о вебинарах и результатах")
 
-Rel(student, lms, "Просматривает курсы, сдаёт тесты", "HTTPS")
-Rel(teacher, lms, "Создаёт контент, проверяет задания", "HTTPS")
-Rel(admin, lms, "Управляет системой", "HTTPS")
-Rel(lms, cdn, "Отдаёт медиаконтент", "HTTPS")
-Rel(lms, payment, "Проводит платежи", "REST")
-Rel(lms, email, "Отправляет уведомления", "SMTP/API")
+Rel(student, lms, "Использует", "HTTPS / WebSocket")
+Rel(teacher, lms, "Управляет курсами", "HTTPS")
+Rel(lms, cdn, "Отдаёт видео через CDN", "HTTPS")
+Rel(lms, email, "Отправляет уведомления", "SMTP")
 @enduml
