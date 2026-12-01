@@ -1,33 +1,56 @@
 @startuml
-!include C4_Container.puml
-LAYOUT_WITH_LEGEND()
-title Container Diagram — EdTech LMS
+!include <C4/C4_Container>
 
-Person(student, "Студент", "Пользователь")
-Person(teacher, "Преподаватель", "Создатель курсов")
+LAYOUT_WITH_LEGEND()
+
+Person(student, "Студент", "Учится, сдаёт экзамены")
+Person(teacher, "Преподаватель", "Ведёт курсы, проводит вебинары")
 
 System_Boundary(lms, "EdTech LMS") {
-    Container(api_gateway, "API Gateway", "Envoy", "Маршрутизация")
-    Container(course_service, "Course Service", "Go", "Каталог")
-    ContainerDb(course_db, "Course DB", "PostgreSQL", "Курсы")
-    Container(exam_service, "Exam Service", "Java", "Экзамены")
-    ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Ответы")
-    Container(media_service, "Media Service", "Node.js", "Ссылки на CDN")
-    ContainerDb(media_db, "Media DB", "MongoDB", "Метаданные")
-    ContainerQueue(event_bus, "Event Bus", "Kafka", "События")
+  Container(api_gw, "API Gateway", "Kong / NGINX", "Маршрутизация, аутентификация, TLS")
+
+  Container(content, "Content Service", "NestJS", "Каталог курсов и уроков")
+  ContainerDb(content_db, "Content DB", "PostgreSQL", "Курсы, уроки, метаданные")
+
+  Container(media, "Media Service", "Go", "Загрузка и транскодирование видео, подписанные CDN-ссылки")
+  ContainerDb(media_db, "Media DB", "PostgreSQL", "Метаданные медиафайлов, статусы транскодирования")
+  ContainerDb(s3, "Media Storage", "S3-совместимое хранилище", "Видеофайлы (бинарные объекты)")
+
+  Container(live, "Live Service", "Go", "WebSocket-вебинары: чат, реакции, presence")
+  ContainerDb(redis, "Live State", "Redis", "Pub/Sub рассылка, presence, лимиты")
+
+  Container(exam, "Exam Service", "NestJS", "Сессии экзаменов, автосохранение ответов, таймеры")
+  ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Попытки, ответы, вопросы")
+
+  Container(grading, "Grading Service", "Python", "Автопроверка ответов, подсчёт баллов")
+  ContainerDb(grading_db, "Grading DB", "PostgreSQL", "Проверки, баллы")
+
+  ContainerQueue(kafka, "Apache Kafka", "Брокер событий", "Темы: lesson.published, media.transcoding.finished, exam.submitted, exam.graded")
 }
 
-System_Ext(cdn, "CDN", "Доставка контента")
-System_Ext(payment_gw, "Платёжный шлюз", "Провайдер")
+System_Ext(cdn, "CDN", "Раздача видео студентам с edge-узлов")
 
-Rel(student, api_gateway, "HTTPS")
-Rel(teacher, api_gateway, "HTTPS")
-Rel(api_gateway, course_service, "REST")
-Rel(api_gateway, exam_service, "REST")
-Rel(api_gateway, media_service, "REST")
-Rel(course_service, course_db, "SQL")
-Rel(exam_service, exam_db, "SQL")
-Rel(media_service, media_db, "MongoDB")
-Rel(exam_service, event_bus, "События")
-Rel(media_service, cdn, "Запрос")
+Rel(student, api_gw, "HTTPS / WebSocket")
+Rel(teacher, api_gw, "HTTPS")
+Rel(api_gw, content, "REST")
+Rel(api_gw, exam, "REST")
+Rel(api_gw, live, "WebSocket")
+
+Rel(content, content_db, "SQL")
+Rel(content, kafka, "публикует lesson.published")
+
+Rel(media, media_db, "SQL")
+Rel(media, s3, "S3 API")
+Rel(cdn, s3, "забирает контент при промахе кэша")
+Rel(media, kafka, "публикует media.transcoding.finished")
+
+Rel(live, redis, "Pub/Sub")
+
+Rel(exam, exam_db, "SQL")
+Rel(exam, kafka, "публикует exam.submitted")
+Rel(exam, kafka, "получает exam.graded")
+
+Rel(grading, grading_db, "SQL")
+Rel(grading, kafka, "получает exam.submitted")
+Rel(grading, kafka, "публикует exam.graded")
 @enduml
