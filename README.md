@@ -118,7 +118,7 @@ EdTech LMS — платформа дистанционного обучения 
 
 ### 5.1 Системный контекст (C4 System Context)
 
-![C4 Context](docs/architecture/c4-context.png)
+![C4 Context](evidence/c4-context.png)
 
 Система рассматривается как «чёрный ящик»: актёры — студент и преподаватель;
 внешние системы — распределённый CDN (доставка видео с edge-узлов) и
@@ -126,7 +126,7 @@ email-провайдер (уведомления о вебинарах и рез
 
 ### 5.2 Карта контекстов (Context Map)
 
-![Context Map](docs/architecture/context-map.png)
+![Context Map](evidence/context-map.png)
 
 Выделено пять ограниченных контекстов: Content, Media, Live, Exam (основные
 поддомены) и Grading (вспомогательный). Связи Upstream/Downstream отражают
@@ -137,7 +137,7 @@ Anti-Corruption Layer.
 
 ### 5.3 Диаграмма контейнеров (C4 Container)
 
-![C4 Container](docs/architecture/c4-container.png)
+![C4 Container](evidence/c4-container.png)
 
 Пять микросервисов, каждый — ровно одна обязанность и собственная БД
 (Database-per-Service). Прямой доступ к БД другого сервиса запрещён.
