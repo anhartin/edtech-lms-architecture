@@ -1,21 +1,22 @@
 @startuml
-!include <C4/C4_Component>
-LAYOUT_WITH_LEGEND()
-title Context Map — EdTech LMS
+title Context Map — EdTech LMS (TO_BE)
 
-Component(CourseCatalog, "CourseCatalogContext", "Core Domain", "Управление каталогом")
-Component(Exam, "ExamContext", "Core Domain", "Проведение экзаменов")
-Component(Media, "MediaDeliveryContext", "Supporting", "Доставка медиа")
-Component(User, "UserProfileContext", "Generic", "Профили пользователей")
-Component(Billing, "BillingContext", "Generic", "Оплата курсов")
-Component(Notification, "NotificationContext", "Generic", "Уведомления")
+skinparam rectangle {
+    BackgroundColor<<CORE>> #E8F5E9
+    BackgroundColor<<APPL>> #FFF8E1
+    BorderColor<<CORE>> #2E7D32
+    BorderColor<<APPL>> #F9A825
+}
 
-Rel(CourseCatalog, Exam, "U, OHS, PL -> D, ACL")
-Rel(CourseCatalog, Media, "U, OHS, PL -> D, ACL")
-Rel(User, CourseCatalog, "U, OHS, PL -> D, ACL")
-Rel(User, Exam, "U, OHS, PL -> D, ACL")
-Rel(Billing, CourseCatalog, "U, OHS, PL -> D, ACL")
-Rel(Exam, Notification, "U, OHS, PL -> D, ACL")
-Rel(CourseCatalog, Notification, "U, OHS, PL -> D, ACL")
+rectangle "ContentContext\n(CORE)\nкурсы и уроки" <<CORE>> as content
+rectangle "MediaContext\n(CORE)\nмедиа и транскодирование" <<CORE>> as media
+rectangle "LiveContext\n(CORE)\nвебинары, WebSocket" <<CORE>> as live
+rectangle "ExamContext\n(CORE)\nэкзамены, попытки" <<CORE>> as exam
+rectangle "GradingContext\n(APPLICATION)\nавтопроверка" <<APPL>> as grading
 
+content -[thickness=2]-> media : U, OHS, PL -> D, ACL\nlesson.published / media.transcoding.finished
+content -[thickness=2]-> live : U, OHS, PL -> D, ACL\nкурсы и расписания вебинаров
+content -[thickness=2]-> exam : U, OHS, PL -> D, ACL\nбанк вопросов
+exam -[thickness=2]-> grading : U, OHS, PL -> D\nexam.submitted
+grading -[thickness=2]-> exam : U -> D\nexam.graded
 @enduml

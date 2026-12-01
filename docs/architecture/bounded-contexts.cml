@@ -1,50 +1,5 @@
-Domain EdTechDomain {
-    Subdomain CourseCatalogSubdomain {
-        type = CORE_DOMAIN
-        domainVisionStatement = "Управление каталогом курсов, уроков и учебных планов"
-    }
-    Subdomain ExamSubdomain {
-        type = CORE_DOMAIN
-        domainVisionStatement = "Проведение экзаменов с гарантированной фиксацией ответов"
-    }
-    Subdomain MediaDeliverySubdomain {
-        type = SUPPORTING_DOMAIN
-        domainVisionStatement = "Доставка медиаконтента через CDN"
-    }
-    Subdomain UserProfileSubdomain {
-        type = GENERIC_SUBDOMAIN
-        domainVisionStatement = "Профили пользователей и аутентификация"
-    }
-    Subdomain BillingSubdomain {
-        type = GENERIC_SUBDOMAIN
-        domainVisionStatement = "Оплата курсов и подписок"
-    }
-    Subdomain NotificationSubdomain {
-        type = GENERIC_SUBDOMAIN
-        domainVisionStatement = "Уведомления студентов и преподавателей"
-    }
-}
-
-BoundedContext CourseCatalogContext implements CourseCatalogSubdomain {
-    type = FEATURE
-}
-
-BoundedContext ExamContext implements ExamSubdomain {
-    type = FEATURE
-}
-
-BoundedContext MediaDeliveryContext implements MediaDeliverySubdomain {
-    type = FEATURE
-}
-
-BoundedContext UserProfileContext implements UserProfileSubdomain {
-    type = FEATURE
-}
-
-BoundedContext BillingContext implements BillingSubdomain {
-    type = FEATURE
-}
-
-BoundedContext NotificationContext implements NotificationSubdomain {
-    type = FEATURE
-}
+BoundedContext ContentContext implements ContentSubdomain { type = CORE_DOMAIN }
+BoundedContext MediaContext implements MediaSubdomain { type = CORE_DOMAIN }
+BoundedContext LiveContext implements LiveSubdomain { type = CORE_DOMAIN }
+BoundedContext ExamContext implements ExamSubdomain { type = CORE_DOMAIN }
+BoundedContext GradingContext implements GradingSubdomain { type = APPLICATION }
