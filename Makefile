@@ -17,17 +17,18 @@ build-docs: setup
 >	@./cm validate -i $(PUML_DIR)/context-map.cml
 >	@echo "Генерация карты контекстов из DSL..."
 >	@./cm generate -i $(PUML_DIR)/context-map.cml -g plantuml -o $(BUILD)/
->	@gen=$$(find $(BUILD) -name '*.png' | head -1); \
->	if [ -n "$$gen" ]; then \
->	    cp "$$gen" $(EVIDENCE)/context-map.png; \
->	    gen_svg=$$(find $(BUILD) -name '*.svg' | head -1); \
->	    [ -n "$$gen_svg" ] && cp "$$gen_svg" $(EVIDENCE)/context-map.svg; \
->	    echo "Карта из DSL: $$gen -> $(EVIDENCE)/context-map.png"; \
->	else \
->	    echo "ОШИБКА: генератор не создал изображение. Содержимое $(BUILD):"; \
->	    find $(BUILD) -type f | head; \
->	    exit 1; \
->	fi
+>    @map_puml=$$(find $(BUILD) -name "context-map_ContextMap.puml"); \
+>   if [ -z "$$map_puml" ]; then map_puml=$$(find $(BUILD) -name '*.puml' | head -1); fi; \
+>   if [ -n "$$map_puml" ]; then \
+>       cp "$$map_puml" $(BUILD)/context-map.puml; \
+>       java -jar plantuml.jar -tpng $(BUILD)/context-map.puml -o $(CURDIR)/$(EVIDENCE)/; \
+>       java -jar plantuml.jar -tsvg $(BUILD)/context-map.puml -o $(CURDIR)/$(EVIDENCE)/; \
+>       echo "Карта из DSL: $$map_puml -> $(EVIDENCE)/context-map.png + .svg"; \
+>   else \
+>       echo "ОШИБКА: генератор не создал PlantUML"; \
+>       find $(BUILD) -type f | head; \
+>       exit 1; \
+>   fi
 >	@for f in $(PUML_DIR)/*.puml; do \
 >	    base=$$(basename $$f .puml); \
 >	    echo "Рендер $$base (PNG + SVG)..."; \
