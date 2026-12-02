@@ -130,6 +130,7 @@ email-провайдер (уведомления о вебинарах и рез
 Исходник: [docs/architecture/c4-context.puml](docs/architecture/c4-context.puml)
 
 ### 5.2 Карта контекстов (Context Map)
+![Context Map](evidence/context-map.png)
 
 Исходник DSL: [docs/architecture/context-map.cml](docs/architecture/context-map.cml);
 графическое представление генерируется из него командой `make build-docs`.
