@@ -16,7 +16,7 @@ build-docs: setup
 >	@echo "Валидация CML (Context Mapper CLI)..."
 >	@./cm validate -i $(PUML_DIR)/context-map.cml
 >	@echo "Генерация карты контекстов из DSL..."
->	@./cm generate -i $(PUML_DIR)/context-map.cml -g context-map -o $(BUILD)/
+>	@./cm generate -i $(PUML_DIR)/context-map.cml -g plantuml -o $(BUILD)/
 >	@gen=$$(find $(BUILD) -name '*.png' | head -1); \
 >	if [ -n "$$gen" ]; then \
 >	    cp "$$gen" $(EVIDENCE)/context-map.png; \
