@@ -60,7 +60,7 @@ EdTech LMS — платформа дистанционного обучения 
   с 2000 до 10 000 за 30 минут.
 - **Артефакт:** Exam Service (горизонтальное масштабирование) и Kafka
   (буферизация потока автосохранений).
-- **Среда:** незапланированный пик нагрузки.
+- **Среда:** run-time; экзаменационное окно итогового экзамена, рост одновременных сессий с 2000 до 10 000 за 30 минут.
 - **Отклик:** автоматическое увеличение числа инстансов Exam Service; поток
   автосохранений буферизуется очередью; Grading Service может временно
   отставать от пика сдачи без влияния на студентов.
@@ -131,16 +131,20 @@ email-провайдер (уведомления о вебинарах и рез
 
 ### 5.2 Карта контекстов (Context Map)
 
-![Context Map](evidence/context-map.png)
+Исходник DSL: [docs/architecture/context-map.cml](docs/architecture/context-map.cml);
+графическое представление генерируется из него командой `make build-docs`.
+в нём объявлены домен EdTechLmsDomain с пятью поддоменами, пять ограниченных
+контекстов (Content, Media, Live, Exam — основные поддомены; Grading —
+вспомогательный) и сама карта. Графическое представление генерируется из этого
+DSL-файла командой `make build-docs` (Context Mapper CLI, генератор context-map),
+поэтому изображение в evidence/ гарантированно соответствует модели.
 
-Пять ограниченных контекстов: Content, Media, Live, Exam (основные поддомены)
-и Grading (вспомогательный). Связи Upstream/Downstream отражают направление
-событий через Kafka: upstream-контекст публикует тему, downstream — потребляет.
-ACL стоит там, где контекст изолирует чужую модель: Media — при потреблении
-`lesson.published`; Grading и Exam — при обмене в цикле проверки.
-Исходник DSL: [docs/architecture/context-map.cml](docs/architecture/context-map.cml)
-(поддомены объявлены в [bounded-contexts.cml](docs/architecture/bounded-contexts.cml));
-визуализация: [docs/architecture/context-map.puml](docs/architecture/context-map.puml).
+Связи Upstream/Downstream отражают направление событий через Kafka: контекст
+Content выступает Open Host Service с опубликованным языком (OHS, PL) для
+Media, Live и Exam; Media изолирует свою модель через ACL при потреблении
+`lesson.published`. Контексты Exam и Grading взаимозависимы (обмен событиями
+`exam.submitted` и `exam.graded` в обе стороны) и смоделированы паттерном
+Partnership — асимметрия поставщик-потребитель между ними отсутствует.
 
 ### 5.3 Диаграмма контейнеров (C4 Container)
 

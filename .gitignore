@@ -11,3 +11,10 @@
 .DS_Store
 Thumbs.db
 *.jar
+
+# Инструменты и артефакты сборки (не исходники)
+cm
+cm-cli.tar
+build/
+plantuml.jar
+tools/

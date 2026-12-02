@@ -4,35 +4,34 @@
 LAYOUT_WITH_LEGEND()
 
 Person(student, "Студент", "Учится, сдаёт экзамены")
-Person(teacher, "Преподаватель", "Ведёт курсы, проводит вебинары")
+Person(teacher, "Преподаватель", "Ведёт курсы, загружает видео, проводит вебинары")
 
-System(lms, "EdTech LMS", "Платформа онлайн-образования") {
-
+System_Boundary(lms, "EdTech LMS") {
   Container(api_gw, "API Gateway", "Kong / NGINX", "Маршрутизация, аутентификация, TLS")
   ContainerQueue(kafka, "Apache Kafka", "Брокер событий", "Темы: lesson.published, media.transcoding.finished, exam.submitted, exam.graded, webinar.started, webinar.finished")
 
-  System_Boundary(ctx_content, "Контекст ContentContext") {
+  Boundary(ctx_content, "ContentContext", "Bounded Context") {
     Container(content, "Content Service", "NestJS", "Каталог курсов и уроков")
     ContainerDb(content_db, "Content DB", "PostgreSQL", "Курсы, уроки, метаданные")
   }
 
-  System_Boundary(ctx_media, "Контекст MediaContext") {
+  Boundary(ctx_media, "MediaContext", "Bounded Context") {
     Container(media, "Media Service", "Go", "Загрузка и транскодирование видео, подписанные CDN-ссылки")
     ContainerDb(media_db, "Media DB", "PostgreSQL", "Метаданные медиафайлов, статусы транскодирования")
     ContainerDb(s3, "Media Storage", "S3-совместимое хранилище", "Видеофайлы (бинарные объекты)")
   }
 
-  System_Boundary(ctx_live, "Контекст LiveContext") {
+  Boundary(ctx_live, "LiveContext", "Bounded Context") {
     Container(live, "Live Service", "Go", "WebSocket-вебинары: чат, реакции, presence")
     ContainerDb(redis, "Live State", "Redis", "Pub/Sub рассылка, presence, лимиты")
   }
 
-  System_Boundary(ctx_exam, "Контекст ExamContext") {
+  Boundary(ctx_exam, "ExamContext", "Bounded Context") {
     Container(exam, "Exam Service", "NestJS", "Сессии экзаменов, автосохранение ответов, таймеры")
     ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Попытки, ответы, вопросы")
   }
 
-  System_Boundary(ctx_grading, "Контекст GradingContext") {
+  Boundary(ctx_grading, "GradingContext", "Bounded Context") {
     Container(grading, "Grading Service", "Python", "Автопроверка ответов, подсчёт баллов")
     ContainerDb(grading_db, "Grading DB", "PostgreSQL", "Проверки, баллы")
   }
@@ -46,8 +45,10 @@ Rel(teacher, api_gw, "HTTPS")
 Rel(student, cdn, "Стриминг видео (подписанная ссылка)", "HTTPS")
 
 Rel(api_gw, content, "REST")
+Rel(api_gw, media, "REST — загрузка видео")
 Rel(api_gw, exam, "REST")
 Rel(api_gw, live, "WebSocket")
+Rel(api_gw, grading, "REST — просмотр результатов")
 
 Rel(content, content_db, "SQL")
 Rel(content, kafka, "Публикует lesson.published")
@@ -61,8 +62,10 @@ Rel(cdn, s3, "Забирает контент при промахе кэша")
 
 Rel(live, redis, "Pub/Sub")
 Rel(live, kafka, "Публикует webinar.started / webinar.finished")
+Rel(live, content, "REST (OHS) — расписание вебинаров")
 
 Rel(exam, exam_db, "SQL")
+Rel(exam, content, "REST (OHS) — банк вопросов")
 Rel(exam, kafka, "Публикует exam.submitted")
 Rel(kafka, grading, "Доставляет exam.submitted")
 Rel(grading, grading_db, "SQL")

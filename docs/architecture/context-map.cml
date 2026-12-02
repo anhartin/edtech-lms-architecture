@@ -1,3 +1,57 @@
+Domain EdTechLmsDomain {
+    domainVisionStatement = "Платформа онлайн-образования: каталог курсов, вебинары, массовые экзамены"
+
+    Subdomain ContentSubdomain {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Каталог курсов и уроков, публикация учебных материалов"
+    }
+
+    Subdomain MediaSubdomain {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Хранение, транскодирование и доставка медиаконтента через CDN"
+    }
+
+    Subdomain LiveSubdomain {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Вебинары и интерактивное взаимодействие в реальном времени"
+    }
+
+    Subdomain ExamSubdomain {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Проведение экзаменов с гарантированной фиксацией ответов"
+    }
+
+    Subdomain GradingSubdomain {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Автоматическая проверка ответов и подсчёт баллов"
+    }
+}
+
+BoundedContext ContentContext implements ContentSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Каталог курсов и уроков"
+}
+
+BoundedContext MediaContext implements MediaSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Транскодирование видео и выдача подписанных CDN-ссылок"
+}
+
+BoundedContext LiveContext implements LiveSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "WebSocket-вебинары: чат, реакции, presence"
+}
+
+BoundedContext ExamContext implements ExamSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Сессии экзаменов, автосохранение ответов"
+}
+
+BoundedContext GradingContext implements GradingSubdomain {
+    type = APPLICATION
+    domainVisionStatement = "Автопроверка ответов и подсчёт баллов"
+}
+
 ContextMap EdTechLmsMap {
     type = SYSTEM_LANDSCAPE
     state = TO_BE
@@ -8,18 +62,11 @@ ContextMap EdTechLmsMap {
     contains ExamContext
     contains GradingContext
 
-    /* Медиа: Content публикует lesson.published (upstream),
-       Media потребляет и изолирует модель через ACL */
     ContentContext [U, OHS, PL] -> [D, ACL] MediaContext
-
-    /* Вебинары: Content публикует расписание и метаданные курсов */
     ContentContext [U, OHS, PL] -> [D] LiveContext
-
-    /* Экзамены: Content поставляет банк вопросов */
     ContentContext [U, OHS, PL] -> [D] ExamContext
 
-    /* Цикл проверки: Exam публикует exam.submitted,
-       Grading потребляет через ACL и публикует exam.graded */
-    ExamContext [U, OHS] -> [D, ACL] GradingContext
-    GradingContext [U, OHS] -> [D, ACL] ExamContext
+    /* Exam и Grading взаимозависимы: обмен exam.submitted и exam.graded
+       в обе стороны без асимметрии поставщик-потребитель */
+    ExamContext [P] <-> [P] GradingContext
 }
