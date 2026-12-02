@@ -1,7 +1,10 @@
 # Реестр архитектурных решений (ADR)
 
+Формат документирования — MADR (Markdown Architectural Decision Records).
+
 | Номер | Название | Статус |
 |---|---|---|
+| [ADR-001](ADR-001-architecture-as-code-tooling.md) | Инструментарий Architecture-as-Code (PlantUML + Context Mapper + MADR) | Принято |
 | [ADR-002](ADR-002-service-decomposition.md) | Декомпозиция на микросервисы по границам ограниченных контекстов | Принято |
 | [ADR-003](ADR-003-kafka-as-event-broker.md) | Apache Kafka как брокер событий | Принято |
 | [ADR-004](ADR-004-postgresql-instead-of-mongodb.md) | Отказ от MongoDB в пользу PostgreSQL | Принято |

@@ -1,5 +1,6 @@
 @startuml
 title Context Map — EdTech LMS (TO_BE)
+' Содержимое в точности соответствует docs/architecture/context-map.cml
 
 skinparam rectangle {
     BackgroundColor<<CORE>> #E8F5E9
@@ -8,15 +9,15 @@ skinparam rectangle {
     BorderColor<<APPL>> #F9A825
 }
 
-rectangle "ContentContext\n(CORE)\nкурсы и уроки" <<CORE>> as content
-rectangle "MediaContext\n(CORE)\nмедиа и транскодирование" <<CORE>> as media
-rectangle "LiveContext\n(CORE)\nвебинары, WebSocket" <<CORE>> as live
-rectangle "ExamContext\n(CORE)\nэкзамены, попытки" <<CORE>> as exam
-rectangle "GradingContext\n(APPLICATION)\nавтопроверка" <<APPL>> as grading
+rectangle "ContentContext\n(APPLICATION, CORE)\nкаталог курсов и уроков" <<CORE>> as content
+rectangle "MediaContext\n(APPLICATION, CORE)\nмедиа и транскодирование" <<CORE>> as media
+rectangle "LiveContext\n(APPLICATION, CORE)\nвебинары, WebSocket" <<CORE>> as live
+rectangle "ExamContext\n(APPLICATION, CORE)\nэкзамены, попытки" <<CORE>> as exam
+rectangle "GradingContext\n(APPLICATION, SUPPORTING)\nавтопроверка" <<APPL>> as grading
 
-content -[thickness=2]-> media : U, OHS, PL -> D, ACL\nlesson.published / media.transcoding.finished
-content -[thickness=2]-> live : U, OHS, PL -> D, ACL\nкурсы и расписания вебинаров
-content -[thickness=2]-> exam : U, OHS, PL -> D, ACL\nбанк вопросов
-exam -[thickness=2]-> grading : U, OHS, PL -> D\nexam.submitted
-grading -[thickness=2]-> exam : U -> D\nexam.graded
+content -[thickness=2]-> media : U, OHS, PL -> D, ACL\nlesson.published /\nmedia.transcoding.finished
+content -[thickness=2]-> live : U, OHS, PL -> D\nрасписание вебинаров
+content -[thickness=2]-> exam : U, OHS, PL -> D\nбанк вопросов
+exam -[thickness=2]-> grading : U, OHS -> D, ACL\nexam.submitted
+grading -[thickness=2]-> exam : U, OHS -> D, ACL\nexam.graded
 @enduml

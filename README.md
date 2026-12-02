@@ -116,6 +116,9 @@ EdTech LMS — платформа дистанционного обучения 
 
 ## 5. Диаграммы
 
+Все схемы сгенерированы одной командой `make build-docs` (PNG и SVG — в `evidence/`,
+исходники — в `docs/architecture/`).
+
 ### 5.1 Системный контекст (C4 System Context)
 
 ![C4 Context](evidence/c4-context.png)
@@ -124,32 +127,42 @@ EdTech LMS — платформа дистанционного обучения 
 внешние системы — распределённый CDN (доставка видео с edge-узлов) и
 email-провайдер (уведомления о вебинарах и результатах).
 
+Исходник: [docs/architecture/c4-context.puml](docs/architecture/c4-context.puml)
+
 ### 5.2 Карта контекстов (Context Map)
 
 ![Context Map](evidence/context-map.png)
 
-Выделено пять ограниченных контекстов: Content, Media, Live, Exam (основные
-поддомены) и Grading (вспомогательный). Связи Upstream/Downstream отражают
-направление событий через Kafka: upstream-контекст публикует тему,
-downstream — потребляет. Контент-сервис выступает Open Host Service с
-опубликованным языком (OHS, PL); Grading изолирует модель Exam через
-Anti-Corruption Layer.
+Пять ограниченных контекстов: Content, Media, Live, Exam (основные поддомены)
+и Grading (вспомогательный). Связи Upstream/Downstream отражают направление
+событий через Kafka: upstream-контекст публикует тему, downstream — потребляет.
+ACL стоит там, где контекст изолирует чужую модель: Media — при потреблении
+`lesson.published`; Grading и Exam — при обмене в цикле проверки.
+Исходник DSL: [docs/architecture/context-map.cml](docs/architecture/context-map.cml)
+(поддомены объявлены в [bounded-contexts.cml](docs/architecture/bounded-contexts.cml));
+визуализация: [docs/architecture/context-map.puml](docs/architecture/context-map.puml).
 
 ### 5.3 Диаграмма контейнеров (C4 Container)
 
 ![C4 Container](evidence/c4-container.png)
 
-Пять микросервисов, каждый — ровно одна обязанность и собственная БД
-(Database-per-Service). Прямой доступ к БД другого сервиса запрещён.
+Пять микросервисов, границы контекстов выделены рамками, у каждого сервиса —
+своя БД (Database-per-Service), прямой доступ к чужой БД запрещён
+(проверяется lint.sh, шаг 4).
 
-Два явных цикла обмена «отправил сообщение → получил сообщение»:
-1. **Медиа:** Content публикует `lesson.published` → Media получает событие,
-   транскодирует видео и публикует `media.transcoding.finished` → Content
-   получает событие и привязывает CDN-ссылку к уроку.
-2. **Экзамен:** Exam публикует `exam.submitted` (в событии — снимок вопросов
-   и ответов, чтобы Grading не обращался к чужой БД) → Grading проверяет и
-   публикует `exam.graded` → Exam обновляет статус попытки и уведомляет
-   студента.
+Два явных цикла «отправил сообщение → получил сообщение»:
+1. **Медиа:** Content публикует `lesson.published` → Media транскодирует видео
+   и публикует `media.transcoding.finished` → Content привязывает CDN-ссылку
+   к уроку.
+2. **Экзамен:** Exam публикует `exam.submitted` (снимок вопросов и ответов,
+   чтобы Grading не обращался к чужой БД) → Grading публикует `exam.graded` →
+   Exam обновляет статус попытки.
+
+Темы Kafka из паспортов контекстов полностью совпадают с темами на диаграмме:
+`lesson.published`, `media.transcoding.finished`, `exam.submitted`,
+`exam.graded`, `webinar.started`, `webinar.finished`.
+
+Исходник: [docs/architecture/c4-container.puml](docs/architecture/c4-container.puml)
 
 ## 6. Обоснование выбора технологий
 

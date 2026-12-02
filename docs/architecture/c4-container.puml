@@ -6,51 +6,67 @@ LAYOUT_WITH_LEGEND()
 Person(student, "Студент", "Учится, сдаёт экзамены")
 Person(teacher, "Преподаватель", "Ведёт курсы, проводит вебинары")
 
-System_Boundary(lms, "EdTech LMS") {
+System(lms, "EdTech LMS", "Платформа онлайн-образования") {
+
   Container(api_gw, "API Gateway", "Kong / NGINX", "Маршрутизация, аутентификация, TLS")
+  ContainerQueue(kafka, "Apache Kafka", "Брокер событий", "Темы: lesson.published, media.transcoding.finished, exam.submitted, exam.graded, webinar.started, webinar.finished")
 
-  Container(content, "Content Service", "NestJS", "Каталог курсов и уроков")
-  ContainerDb(content_db, "Content DB", "PostgreSQL", "Курсы, уроки, метаданные")
+  System_Boundary(ctx_content, "Контекст ContentContext") {
+    Container(content, "Content Service", "NestJS", "Каталог курсов и уроков")
+    ContainerDb(content_db, "Content DB", "PostgreSQL", "Курсы, уроки, метаданные")
+  }
 
-  Container(media, "Media Service", "Go", "Загрузка и транскодирование видео, подписанные CDN-ссылки")
-  ContainerDb(media_db, "Media DB", "PostgreSQL", "Метаданные медиафайлов, статусы транскодирования")
-  ContainerDb(s3, "Media Storage", "S3-совместимое хранилище", "Видеофайлы (бинарные объекты)")
+  System_Boundary(ctx_media, "Контекст MediaContext") {
+    Container(media, "Media Service", "Go", "Загрузка и транскодирование видео, подписанные CDN-ссылки")
+    ContainerDb(media_db, "Media DB", "PostgreSQL", "Метаданные медиафайлов, статусы транскодирования")
+    ContainerDb(s3, "Media Storage", "S3-совместимое хранилище", "Видеофайлы (бинарные объекты)")
+  }
 
-  Container(live, "Live Service", "Go", "WebSocket-вебинары: чат, реакции, presence")
-  ContainerDb(redis, "Live State", "Redis", "Pub/Sub рассылка, presence, лимиты")
+  System_Boundary(ctx_live, "Контекст LiveContext") {
+    Container(live, "Live Service", "Go", "WebSocket-вебинары: чат, реакции, presence")
+    ContainerDb(redis, "Live State", "Redis", "Pub/Sub рассылка, presence, лимиты")
+  }
 
-  Container(exam, "Exam Service", "NestJS", "Сессии экзаменов, автосохранение ответов, таймеры")
-  ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Попытки, ответы, вопросы")
+  System_Boundary(ctx_exam, "Контекст ExamContext") {
+    Container(exam, "Exam Service", "NestJS", "Сессии экзаменов, автосохранение ответов, таймеры")
+    ContainerDb(exam_db, "Exam DB", "PostgreSQL", "Попытки, ответы, вопросы")
+  }
 
-  Container(grading, "Grading Service", "Python", "Автопроверка ответов, подсчёт баллов")
-  ContainerDb(grading_db, "Grading DB", "PostgreSQL", "Проверки, баллы")
-
-  ContainerQueue(kafka, "Apache Kafka", "Брокер событий", "Темы: lesson.published, media.transcoding.finished, exam.submitted, exam.graded")
+  System_Boundary(ctx_grading, "Контекст GradingContext") {
+    Container(grading, "Grading Service", "Python", "Автопроверка ответов, подсчёт баллов")
+    ContainerDb(grading_db, "Grading DB", "PostgreSQL", "Проверки, баллы")
+  }
 }
 
-System_Ext(cdn, "CDN", "Раздача видео студентам с edge-узлов")
+System_Ext(cdn, "Распределённый CDN", "Раздача видео с edge-узлов")
+System_Ext(mail, "Email-провайдер", "Уведомления о вебинарах и результатах")
 
 Rel(student, api_gw, "HTTPS / WebSocket")
 Rel(teacher, api_gw, "HTTPS")
+Rel(student, cdn, "Стриминг видео (подписанная ссылка)", "HTTPS")
+
 Rel(api_gw, content, "REST")
 Rel(api_gw, exam, "REST")
 Rel(api_gw, live, "WebSocket")
 
 Rel(content, content_db, "SQL")
-Rel(content, kafka, "публикует lesson.published")
+Rel(content, kafka, "Публикует lesson.published")
 
 Rel(media, media_db, "SQL")
 Rel(media, s3, "S3 API")
-Rel(cdn, s3, "забирает контент при промахе кэша")
-Rel(media, kafka, "публикует media.transcoding.finished")
+Rel(kafka, media, "Доставляет lesson.published")
+Rel(media, kafka, "Публикует media.transcoding.finished")
+Rel(kafka, content, "Доставляет media.transcoding.finished")
+Rel(cdn, s3, "Забирает контент при промахе кэша")
 
 Rel(live, redis, "Pub/Sub")
+Rel(live, kafka, "Публикует webinar.started / webinar.finished")
 
 Rel(exam, exam_db, "SQL")
-Rel(exam, kafka, "публикует exam.submitted")
-Rel(exam, kafka, "получает exam.graded")
-
+Rel(exam, kafka, "Публикует exam.submitted")
+Rel(kafka, grading, "Доставляет exam.submitted")
 Rel(grading, grading_db, "SQL")
-Rel(grading, kafka, "получает exam.submitted")
-Rel(grading, kafka, "публикует exam.graded")
+Rel(grading, kafka, "Публикует exam.graded")
+Rel(kafka, exam, "Доставляет exam.graded")
+Rel(exam, mail, "Уведомления о результатах", "SMTP")
 @enduml

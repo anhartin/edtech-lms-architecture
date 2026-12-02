@@ -1,15 +1,25 @@
 ContextMap EdTechLmsMap {
     type = SYSTEM_LANDSCAPE
     state = TO_BE
+
     contains ContentContext
     contains MediaContext
     contains LiveContext
     contains ExamContext
     contains GradingContext
 
+    /* Медиа: Content публикует lesson.published (upstream),
+       Media потребляет и изолирует модель через ACL */
     ContentContext [U, OHS, PL] -> [D, ACL] MediaContext
-    ContentContext [U, OHS, PL] -> [D, ACL] LiveContext
-    ContentContext [U, OHS, PL] -> [D, ACL] ExamContext
-    ExamContext    [U, OHS, PL] -> [D]      GradingContext
-    GradingContext [U, OHS, PL] -> [D]      ExamContext
+
+    /* Вебинары: Content публикует расписание и метаданные курсов */
+    ContentContext [U, OHS, PL] -> [D] LiveContext
+
+    /* Экзамены: Content поставляет банк вопросов */
+    ContentContext [U, OHS, PL] -> [D] ExamContext
+
+    /* Цикл проверки: Exam публикует exam.submitted,
+       Grading потребляет через ACL и публикует exam.graded */
+    ExamContext [U, OHS] -> [D, ACL] GradingContext
+    GradingContext [U, OHS] -> [D, ACL] ExamContext
 }
