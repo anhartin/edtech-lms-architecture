@@ -1,0 +1,34 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: lms-redis
+    networks: [lms]
+
+  content:
+    image: content-service:latest
+    container_name: lms-content
+    networks: [lms]
+
+  exam:
+    image: exam-service:latest
+    container_name: lms-exam
+    networks: [lms]
+    environment:
+      CONTENT_SERVICE_URL: http://content:8081
+    depends_on: [content]
+
+  gateway:
+    image: api-gateway:latest
+    container_name: lms-gateway
+    networks: [lms]
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_ROUTES_CONTENT: http://content:8081
+      GATEWAY_ROUTES_EXAM: http://exam:8082
+    depends_on: [content, exam, redis]
+
+networks:
+  lms:
+    external: true
+    name: lms

@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: redis
+      port: 6379
+server:
+  port: 8080
+  error:
+    include-message: always
+
+gateway:
+  routes:
+    content: http://content:8081
+    exam: http://exam:8082
+  ratelimit:
+    replenish-per-second: 5
+    burst-capacity: 10
+
+spring.cloud.gateway.routes:
+  - id: content
+    uri: ${gateway.routes.content}
+    predicates:
+      - Path=/api/content/**
+    filters:
+      - StripPrefix=2
+      - name: RequestRateLimiter
+        args:
+          redis-rate-limiter.replenishRate: ${gateway.ratelimit.replenish-per-second}
+          redis-rate-limiter.burstCapacity: ${gateway.ratelimit.burst-capacity}
+          redis-rate-limiter.requestedTokens: 1
+          key-resolver: "#{@ipKeyResolver}"
+  - id: exam
+    uri: ${gateway.routes.exam}
+    predicates:
+      - Path=/api/exam/**
+    filters:
+      - StripPrefix=2
+      - name: RequestRateLimiter
+        args:
+          redis-rate-limiter.replenishRate: ${gateway.ratelimit.replenish-per-second}
+          redis-rate-limiter.burstCapacity: ${gateway.ratelimit.burst-capacity}
+          redis-rate-limiter.requestedTokens: 1
+          key-resolver: "#{@ipKeyResolver}"
