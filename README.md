@@ -183,3 +183,33 @@ Partnership — асимметрия поставщик-потребитель �
 ## 7. Реестр архитектурных решений (ADR)
 
 Полный реестр — в [docs/adr/README.md](docs/adr/README.md).
+
+## 8. Лабораторная работа №2: микросервисы, API Gateway, контрактное тестирование
+
+### 8.1. Выбор пары микросервисов
+
+Из диаграммы контейнеров ЛР1 (c4-container.puml) выбрана пара сервисов,
+объединённых синхронным сетевым вызовом (на карте контекстов —
+«consume» от ExamContext к ContentContext через ACL):
+
+| Роль | Сервис | Технология | Порт | Ответственность |
+|---|---|---|---|---|
+| Provider | **Content Service** (ContentContext) | Python 3.13, FastAPI | 8081 | Каталог курсов, банк вопросов |
+| Consumer | **Exam Service** (ExamContext) | Kotlin, Spring Boot 3 | 8082 | Экзаменационные сессии: при создании попытки синхронно запрашивает вопросы курса |
+| Gateway | **API Gateway** | Kotlin, Spring Cloud Gateway | 8080 | Единая точка входа, маршрутизация, Rate Limiting (Token Bucket, Redis 7) |
+
+Контракт поставщика: `docs/api/openapi.yaml` (OpenAPI 3.1, ошибки RFC 7807).
+Согласование с ЛР1: имена контекстов, границы ответственности и модель
+взаимодействия (Consumer → Provider, OHS/PL) соответствуют карте контекстов
+и C4-диаграмме; прямых несоответствий нет.
+
+### 8.2. Запуск
+
+    make up          # docker compose up -d --build
+    make test-api    # сквозной прогон через шлюз (201/400/404/422)
+    make rate-limit  # демонстрация HTTP 429 (Token Bucket)
+    make pact        # consumer-тест + provider-верификация с логами в evidence/
+
+Swagger UI поставщика: http://localhost:8081/docs (напрямую),
+через шлюз после настройки — http://localhost:8080/api/content/docs.
+

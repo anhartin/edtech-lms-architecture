@@ -1,0 +1,181 @@
+openapi: 3.1.0
+info:
+  title: Content Service API
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: >
+    Контракт сервиса-поставщика Content Service (ContentContext).
+    Consumer — Exam Service, синхронно запрашивающий вопросы курса
+    при создании экзаменационной попытки. Ошибки — RFC 7807 (ProblemDetails).
+security: []
+servers:
+  - url: /
+paths:
+  /courses/{courseId}:
+    get:
+      operationId: getCourse
+      summary: Карточка курса
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 10
+            maxLength: 12
+      responses:
+        '200':
+          description: Курс найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '404':
+          description: Курс не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '400':
+          description: Некорректный идентификатор
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /courses/{courseId}/questions:
+    get:
+      operationId: getCourseQuestions
+      summary: Выборка вопросов курса для экзаменационной попытки
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 10
+            maxLength: 12
+        - name: count
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Вопросы выданы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionsResponse'
+        '404':
+          description: Курс не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: Доменный отказ — курс в архиве
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /courses:
+    post:
+      operationId: createCourse
+      summary: Создание курса
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseCreateRequest'
+      responses:
+        '201':
+          description: Курс создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          description: Ошибка валидации тела запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    ProblemDetails:
+      type: object
+      description: Структура ошибки по RFC 7807
+      properties:
+        type:
+          type: string
+          format: uri
+          default: 'about:blank'
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+      required: [type, title, status, detail]
+    Course:
+      type: object
+      properties:
+        courseId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [draft, published, archived]
+        questionsCount:
+          type: integer
+          format: int32
+      required: [courseId, title, status]
+    CourseCreateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+      required: [title]
+    Question:
+      type: object
+      properties:
+        questionId:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum: [single_choice, multiple_choice, text]
+        points:
+          type: integer
+          format: int32
+      required: [questionId, text, type, points]
+    QuestionsResponse:
+      type: object
+      properties:
+        courseId:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+      required: [courseId, questions]
+
