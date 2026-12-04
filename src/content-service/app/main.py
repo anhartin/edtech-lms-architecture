@@ -117,3 +117,12 @@ def provider_states(state: dict):
     """Прекондиции для верификатора Pact (без БД — состояние детерминировано)."""
     return {"ready": True, "state": state.get("state", "")}
 
+
+
+from fastapi import Body
+
+@app.post("/_pact/provider-states")
+def pact_provider_states(payload: dict = Body(default={})):
+    """Эндпоинт Pact-верификатора: данные провайдера фиксированы,
+    любое согласованное состояние уже выполнено — подтверждаем готовность."""
+    return {"ok": True}

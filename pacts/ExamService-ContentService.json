@@ -1,0 +1,32 @@
+{
+  "consumer" : {
+    "name" : "ExamService"
+  },
+  "provider" : {
+    "name" : "ContentService"
+  },
+  "interactions" : [ {
+    "description" : "запрос вопросов опубликованного курса",
+    "request" : {
+      "method" : "GET",
+      "path" : "/courses/000000000001/questions"
+    },
+    "response" : {
+      "status" : 200
+    }
+  }, {
+    "description" : "запрос вопросов архивного курса",
+    "request" : {
+      "method" : "GET",
+      "path" : "/courses/000000000066/questions"
+    },
+    "response" : {
+      "status" : 422
+    }
+  } ],
+  "metadata" : {
+    "pactSpecification" : {
+      "version" : "2.0"
+    }
+  }
+}

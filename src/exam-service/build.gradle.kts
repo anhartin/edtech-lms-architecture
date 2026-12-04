@@ -23,8 +23,11 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.mockk:mockk:1.13.13")
+    testImplementation("au.com.dius.pact.consumer:junit5:4.3.16")
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // Готовые pact-файлы складываем в общий каталог pacts репозитория
+    systemProperties["pact.rootDir"] = file("../../pacts").absolutePath
 }

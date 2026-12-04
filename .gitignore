@@ -18,3 +18,7 @@ cm-cli.tar
 build/
 plantuml.jar
 tools/
+.gradle/
+build/
+__pycache__/
+*.pyc
