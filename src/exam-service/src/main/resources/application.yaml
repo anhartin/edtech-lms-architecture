@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: exam-service
+server:
+  port: 8082
+content-service:
+  base-url: ${CONTENT_SERVICE_URL:http://localhost:8081}
