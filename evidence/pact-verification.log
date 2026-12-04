@@ -1,0 +1,7 @@
+Consumer: ExamService
+Request: "запрос вопросов опубликованного курса" ... PASSED
+ Verifying v2 Response: status=200, headers=absent, body=absent, matching rules=absent
+Consumer: ExamService
+Request: "запрос вопросов архивного курса" ... PASSED
+ Verifying v2 Response: status=422, headers=absent, body=absent, matching rules=absent
+
